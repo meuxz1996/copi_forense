@@ -1,17 +1,37 @@
-# 🕵️‍♂️ ForensicEduTool (Copia Forense Educativa)
+# 🕵️‍♂️ Forensic Edu-Tool v2.0
 
-Una herramienta interactiva y educativa diseñada para estudiantes y profesionales de la informática forense. Su objetivo no es solo realizar copias de evidencia bit a bit (imágenes forenses), sino **enseñar qué sucede por debajo** en el sistema operativo durante el proceso.
+**Forensic Edu-Tool** es una herramienta interactiva, profesional y educativa diseñada para estudiantes, profesores y profesionales de la informática forense. 
 
-## 🌟 Características
+A diferencia de las herramientas tradicionales que operan como "cajas negras", esta herramienta fue diseñada con una **filosofía didáctica**: antes de ejecutar cualquier operación a bajo nivel, el sistema detiene el proceso, muestra en pantalla el comando nativo de Linux que va a utilizar y explica *por qué* es importante dentro de la cadena de custodia forense.
 
-1. **Bloqueador de Escritura por Software (Write Blocker):** Protege la evidencia original bloqueando las escrituras a nivel del kernel antes de la adquisición.
-2. **Detección de FAT32 (Fragmentación Inteligente):** Detecta si el disco de destino está formateado en FAT32 (que tiene un límite de 4GB por archivo) y automáticamente aplica la técnica de *Chunking* para dividir la imagen forense en partes seguras de 2GB.
-3. **Hashing en Tiempo Real:** Calcula el hash SHA-256 sobre la marcha durante la copia utilizando la potente herramienta `dc3dd`.
-4. **Modo Educativo:** Antes de ejecutar cualquier comando crítico a nivel de sistema, la herramienta muestra el comando exacto en Bash y explica su función forense.
+## 🌟 Características Principales
+
+### 1. Adquisición Forense Tolerante a Fallos (Chunking Dinámico)
+Realiza copias bit a bit (`.dd`) de cualquier evidencia. 
+* **Pre-Check Inteligente:** Analiza matemáticamente si tienes espacio libre suficiente en tu disco de destino antes de iniciar, evitando corrupciones por falta de almacenamiento.
+* **Auto-Fragmentación (FAT32):** Si detecta que vas a guardar la evidencia en un disco FAT32, aplica automáticamente "Chunking" fragmentando la imagen en partes de 2GB para evadir el límite arquitectónico de 4GB.
+* **Tolerancia a fallos:** Intenta la copia en orden de prioridad usando `dc3dd`, luego `dcfldd`, y finalmente herramientas estándar de Unix (`dd` + `split`) como respaldo.
+
+### 2. Candado Forense Seguro (Write Blocker por Software)
+Aísla la evidencia original sin arruinar su Hash. Combina tres técnicas para evitar que el Sistema Operativo (como GNOME/udisks2) contamine la evidencia:
+1. Desmontaje forzado (`umount`).
+2. Bloqueo de escritura a nivel de kernel (`blockdev --setro`).
+3. Modificación de permisos de los nodos del sistema operativo (`chmod 444 /dev/sdX`).
+
+### 3. Verificación de Integridad (Comparador de Hashes)
+Incluye un motor multi-hilo con animaciones que permite recalcular la firma **SHA-256** de una memoria física o de un archivo `.dd` meses después de la adquisición para compararlo con el Hash original y garantizar matemáticamente que la evidencia no ha sido manipulada.
+
+### 4. Gestor de Evidencias Integrado (Formateo Profundo)
+No dependas de herramientas de terceros para preparar tus discos repositorio. Incluye un módulo que destruye rastros de formatos anteriores (`wipefs`), crea nuevas tablas de partición MBR y formatea limpiamente en `FAT32`.
+
+### 5. Bitácora de Auditoría Legal
+Cada clic, bloqueo, error y éxito se registra automáticamente en un archivo inmutable (`auditoria_forense.log`) con marcas de tiempo (Timestamp). Un registro vital para documentar y defender el peritaje en un tribunal.
+
+---
 
 ## 🛠️ Requisitos Previos
 
-Esta herramienta funciona en diversas distribuciones Linux (Debian, Ubuntu, Fedora, Arch, etc.). Requiere las siguientes dependencias (principalmente `dc3dd` y `python3`).
+Esta herramienta es multiplataforma a nivel de Linux y cuenta con un detector automático de dependencias. Requiere tener instalado Python 3 y `dc3dd`.
 
 **Para Debian / Ubuntu / Kali Linux:**
 ```bash
@@ -29,24 +49,25 @@ sudo dnf install dc3dd python3
 sudo pacman -S dc3dd python3
 ```
 
-*(Otras herramientas utilizadas como `lsblk`, `blockdev`, y `df` suelen venir preinstaladas en la mayoría de distribuciones Linux).*
+*(Herramientas nativas del sistema como `lsblk`, `blockdev`, `wipefs` y `parted` ya vienen preinstaladas en casi todas las distribuciones).*
+
+---
 
 ## 🚀 Instalación y Uso
 
 1. Clona o descarga este repositorio.
-2. Navega al directorio de la herramienta:
+2. Navega al directorio de la herramienta en tu terminal:
    ```bash
    cd copi_forense
    ```
-3. Ejecuta el script con privilegios de superusuario (root es necesario para el acceso a bloques físicos):
+3. Ejecuta el script con privilegios de superusuario (root es obligatorio para interactuar a nivel de hardware/bloque):
    ```bash
    sudo python3 copia_forense.py
    ```
+4. Navega por el menú interactivo.
 
-## 📚 Estructura del Código
-
-- `copia_forense.py`: El script principal interactivo escrito en Python. Organizado por módulos para facilitar su lectura y comprensión.
+---
 
 ## ⚖️ Aviso Legal / Disclaimer
 
-Esta herramienta ha sido creada con **fines puramente educativos y didácticos**. Aunque utiliza comandos y procedimientos estándar de la industria (como `dc3dd` y `blockdev --setro`), el autor no se hace responsable de la validez legal de las evidencias adquiridas mediante este script en un entorno de tribunal real. Para casos reales críticos, se recomienda siempre el uso de bloqueadores de escritura por *Hardware*.
+Esta herramienta ha sido creada con **fines puramente educativos y didácticos**. Aunque utiliza los estándares más altos del peritaje informático (Bloqueo de nodos, Hashing on-the-fly, Auditoría log), el autor no asume responsabilidad por la validez procesal de las evidencias adquiridas mediante este script en un entorno de tribunal real. Para casos de extremo nivel legal, se recomienda acompañar el proceso con *Hardware Write Blockers* (Bloqueadores Físicos).
